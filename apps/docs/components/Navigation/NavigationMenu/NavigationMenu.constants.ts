@@ -735,6 +735,7 @@ export const auth: NavMenuConstant = {
       items: [
         { name: 'Overview', url: '/guides/auth/third-party/overview' },
         { name: 'Clerk', url: '/guides/auth/third-party/clerk' },
+        { name: 'Better Auth', url: '/guides/auth/third-party/better-auth' },
         { name: 'Firebase Auth', url: '/guides/auth/third-party/firebase-auth' },
         { name: 'Auth0', url: '/guides/auth/third-party/auth0' },
         { name: 'AWS Cognito (Amplify)', url: '/guides/auth/third-party/aws-cognito' },

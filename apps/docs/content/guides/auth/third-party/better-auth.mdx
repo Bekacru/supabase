@@ -1,0 +1,74 @@
+---
+id: "auth-third-party-better-auth"
+title: "Better Auth"
+subtitle: "Use Better Auth with your Supabase project"
+---
+
+Better Auth can be used as a third-party authentication provider alongside Supabase Auth, or standalone, with your Supabase project.
+
+
+## Getting started
+
+1. First you need to add an integration to connect your Supabase project with your `auth` instance. You will need your `baseURL` of your `auth` instance.
+2. Add a new Third-party Auth integration in your project's [Authentication settings](/dashboard/project/_/settings/auth).
+3. Set up a JWT plugin in your `auth` instance to assign the `role: 'authenticated'` claim to your access token.
+
+## Set up a JWT plugin in your `auth` instance
+
+Getting started is incredibly easy. You only need to add a jwt plugin in your auth instance and custom your payload to include "authenticated" role as a claim.
+
+```ts
+import { betterAuth } from "better-auth";
+import { jwt } from "better-auth/plugins";
+
+export const auth = betterAuth({
+  plugins: [
+    jwt({
+      jwt: {
+        definePayload(session) {
+          return {
+            ...session,
+            role: "authenticated",
+          };
+        },
+      },
+    }),
+  ],
+});
+
+//client.ts
+export const authClient = createAuthClient({
+  baseURL: "http://localhost:3005",
+  plugins: [jwtClient()],
+});
+```
+
+### Configure for local development or self-hosting
+
+When developing locally or self-hosting with the Supabase CLI, add the following config to your `supabase/config.toml` file:
+
+```toml
+[auth.third_party.better-auth]
+enabled = true
+domain = "my-site.com"
+```
+
+## Setup the Supabase client library
+
+```ts
+export const supabaseClient = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+  {
+    async accessToken() {
+      return authClient.token().then((res) => res.data?.token ?? null);
+    },
+  }
+);
+```
+
+## Using RLS policies
+
+Once you've configured the Supabase client library to use Better Auth session tokens, you can use RLS policies to secure access to your project's database, Storage objects and Realtime channels.
+
+The recommended approach is to use claims defined in your Better Auth tokens-like the `"user.id"` or other custom claims—as the basis for granting or denying access.
